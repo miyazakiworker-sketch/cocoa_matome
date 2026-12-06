@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>鉄筋の定着長・継手長 詳細チェックツール｜COCOA TOOLS</title>
+<meta name="description" content="部材・確認内容を選んで、定着長・継手長を標準仕様書の表に基づき確認。適合・不適合・条件不足を区別し、現場確認用レポートを印刷・PDF保存できます。">
+<style>
+:root{--bg:#0d0f12;--panel:#1a1f26;--line:#2d3748;--text:#e2e8f0;--sub:#a0aec0;--accent:#a3e635;--accent-ink:#14200a;--warn:#f5b84b;--ng:#fb7185}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+.brand{font-size:12px;color:var(--sub);letter-spacing:.04em;margin:0 0 6px}.brand b{color:var(--accent)}
+h1{font-size:20px;line-height:1.35;margin:0 0 6px}h2{font-size:15px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 4px}
+.lead{font-size:13px;color:var(--sub);margin:0 0 16px;line-height:1.7}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.field{margin-bottom:14px}.field:last-child{margin-bottom:0}
+.row{display:flex;gap:10px}.row .field{flex:1;min-width:0}
+label,.lbl{display:block;font-size:13px;color:var(--sub);margin-bottom:6px}
+select,textarea,input[type=text],input[type=date],input[type=number]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;font-size:16px;font-weight:600;padding:12px 14px;color-scheme:dark}
+textarea{font-size:14px;font-weight:400;resize:vertical;min-height:60px}
+select:focus,textarea:focus,input:focus{outline:0;border-color:var(--accent)}
+.seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;color:var(--sub);font:inherit;font-size:14px;font-weight:700;padding:11px 4px;border-radius:9px;cursor:pointer;line-height:1.3}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg.main{background:var(--panel);padding:4px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 12px;color:var(--text);font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer;line-height:1.4}
+.tile:active,.tile:hover{border-color:var(--accent)}
+.tile small{display:block;font-weight:400;font-size:11.5px;color:var(--sub);margin-top:2px}
+.tile .soon{color:var(--warn)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;margin-bottom:10px}
+.chk input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#a3e635}
+.hint{font-size:12px;color:var(--sub);margin:6px 0 0;line-height:1.6}
+.box{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-size:12.5px;color:var(--sub);line-height:1.7;margin:0 0 14px}
+.box b{color:var(--text)}.box a{color:var(--accent);font-weight:600}.box.warn{border-color:#5a4a1c}.box.warn b{color:var(--warn)}
+.back{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:6px 0;margin-bottom:8px}
+.btn{flex:1;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:700;padding:12px;border-radius:12px;cursor:pointer;text-align:center}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.danger{color:var(--ng)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.msg{font-size:12.5px;color:var(--accent);margin:8px 0 0;min-height:1em}
+.res{border-left:4px solid var(--line)}.res.ok{border-left-color:var(--accent)}.res.ng{border-left-color:var(--ng)}.res.unk{border-left-color:var(--warn)}
+.badge{display:inline-block;font-size:13px;font-weight:800;padding:4px 12px;border-radius:999px}
+.badge.ok{background:var(--accent);color:var(--accent-ink)}.badge.ng{background:var(--ng);color:#2a0b12}.badge.unk{background:var(--warn);color:#2a1d00}.badge.calc{background:var(--line);color:var(--text)}.res.calc{border-left-color:var(--sub)}
+.big{font-size:42px;font-weight:800;color:var(--accent);line-height:1.1;margin:8px 0 2px;font-variant-numeric:tabular-nums}.big span{font-size:18px}
+ul.l{margin:4px 0 0;padding-left:18px;font-size:12.5px;line-height:1.8;color:var(--sub)}ul.l li.w{color:var(--warn)}ul.l li.g{color:var(--text)}
+dl{margin:8px 0 0;font-size:13.5px}dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}dt{color:var(--sub);white-space:nowrap}dd{margin:0;font-weight:700;text-align:right}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.cmp th,table.cmp td{padding:7px 4px;border-top:1px solid var(--line);text-align:right}table.cmp th:first-child,table.cmp td:first-child{text-align:left}
+table.cmp thead th{border-top:0;color:var(--sub);font-weight:600}
+details.card summary{cursor:pointer;font-weight:700;font-size:15px}details.card[open] summary{margin-bottom:12px}
+.rec{padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.6}.rec .t{color:var(--sub);font-size:12px}
+.rec .acts{display:flex;gap:8px;margin-top:6px}.rec .acts button{flex:none;padding:6px 12px;font-size:12.5px}
+.ad{min-height:90px;border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5a6578;font-size:12px;margin:18px 0}
+.disclaimer{font-size:12px;color:var(--sub);line-height:1.8}.disclaimer strong{color:var(--warn);font-weight:600}
+footer{margin-top:18px;font-size:13px;color:var(--sub);text-align:center;line-height:1.7}footer a{color:var(--accent);text-decoration:none;font-weight:600}
+.link-btn{background:none;border:0;color:var(--sub);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:6px 0}
+#report h2{font-size:16px}#report .rp{font-size:13px;line-height:1.8}
+
+/* 印刷／PDF保存：レポートだけをA4で出力 */
+@page{size:A4;margin:14mm}
+@media print{
+  html,body{background:#fff!important;color:#000!important}
+  .noprint{display:none!important}
+  .wrap{max-width:none;padding:0}
+  #report{display:block!important;background:#fff!important;border:0!important;padding:0!important;margin:0!important}
+  #report,#report *{color:#000!important;border-color:#888!important;background:transparent!important}
+  #report .badge{border:1px solid #000;padding:2px 8px}
+  #report .rp{font-size:11pt}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="noprint">
+    <p class="brand"><b>COCOA TOOLS</b> ／ 建築・現場</p>
+    <h1>🔍 鉄筋の定着長・継手長 詳細チェックツール</h1>
+    <p class="lead">部材と確認内容を選び、条件を入れて確認します。「適合」「不適合」「条件不足・判定不可」を区別して表示します。</p>
+    <div class="box" id="std-box"></div>
+    <div class="box warn"><b>この版の対応範囲</b><br>基準の条文・表との照合が済んだ範囲だけを実装しています。<span id="scope-list"></span></div>
+    <div class="box"><b>判定のしくみ</b><br>・「実際の長さ」が空欄：必要長さの計算だけを表示します（判定バッジは「判定なし（計算のみ）」）。<br>・「実際の長さ」を入力：表の値と比べて、「適合」「不適合」「条件不足・判定不可」のどれかを表示します。<br>・「条件不足・判定不可」は、未確認の条件が残っていて合否を言えない、という意味です（不適合ではありません）。必要な情報が足りないときに、合格扱いにしないための仕様です。</div>
+
+    <details class="card" id="site-panel">
+      <summary>現場を選ぶ・登録する（この端末に保存）</summary>
+      <div class="field"><label for="site-sel">現場</label><select id="site-sel"></select><p class="hint" id="site-warn" hidden></p></div>
+      <div class="field"><label for="site-name">現場名</label><input id="site-name" type="text" autocomplete="off" placeholder="例：〇〇ビル新築工事"></div>
+      <div class="field"><label for="site-memo">特記条件・現場メモ（任意）</label><textarea id="site-memo" placeholder="例：特記仕様書：柱主筋の継手は機械式継手と指定"></textarea></div>
+      <div class="actions" style="margin-top:0"><button type="button" class="btn" id="site-add">新規登録</button><button type="button" class="btn" id="site-upd">更新</button><button type="button" class="btn danger" id="site-del">削除</button></div>
+      <p class="msg" id="site-msg"></p>
+      <p class="hint">現場情報・確認記録は、このブラウザ（端末）内にだけ保存され、外部には送信されません。ログイン・別端末との同期は現在ありません。</p>
+    </details>
+  </div>
+
+  <!-- 入口 -->
+  <section id="v-entry" class="noprint">
+    <div class="seg main" role="group" aria-label="入口">
+      <button type="button" data-entry="member" aria-pressed="true">部材から確認</button>
+      <button type="button" data-entry="content" aria-pressed="false">確認内容から選ぶ</button>
+    </div>
+    <div class="grid" id="grid-member"></div>
+    <div class="grid" id="grid-content" hidden></div>
+  </section>
+
+  <!-- 確認画面 -->
+  <section id="v-form" hidden>
+    <div class="noprint">
+      <button type="button" class="back" id="back">← 入口に戻る</button>
+      <div class="card">
+        <div class="row">
+          <div class="field"><label for="member">部材</label><select id="member"></select></div>
+          <div class="field"><label for="content">確認内容</label><select id="content"></select></div>
+        </div>
+        <p class="hint">入口で選ばなかった側も、ここから選び直せます。</p>
+      </div>
+
+      <div id="g-pending" class="box warn" hidden></div>
+
+      <div id="g-calc" class="card">
+        <div class="row">
+          <div class="field"><label for="bar">鉄筋種別</label><select id="bar"><option>SD295</option><option>SD345</option><option>SD390</option></select></div>
+          <div class="field"><label for="dia">鉄筋径</label><select id="dia"></select></div>
+        </div>
+        <div class="field" id="f-hetero"><label class="chk"><input type="checkbox" id="hetero">異径鉄筋どうしを継ぐ</label>
+          <div id="f-d2" hidden><label for="dia2">もう一方の鉄筋径</label><select id="dia2"></select><p class="hint">異径鉄筋の重ね継手長は、細い方の径を基準にします。</p></div></div>
+        <div class="field"><label for="fc">コンクリートの設計基準強度 Fc</label><select id="fc"></select></div>
+        <div class="field"><label class="chk"><input type="checkbox" id="light">軽量コンクリートを使う</label></div>
+        <div class="field" id="f-anchor"><label for="anchor">定着区分</label><select id="anchor"></select></div>
+        <div class="field" id="f-lap" hidden>
+          <label for="pos">鉄筋の位置・用途</label><select id="pos"><option value="main">主筋</option><option value="other">主筋以外（配力筋・壁筋・スラブ筋など）</option></select>
+          <div class="lbl" style="margin-top:12px">フック</div>
+          <div class="seg" role="group" aria-label="フック"><button type="button" data-hook="0" aria-pressed="true">フックなし（L1）</button><button type="button" data-hook="1" aria-pressed="false">フックあり（L1h）</button></div>
+        </div>
+        <div class="field"><label for="actual">実際の長さ（設計・施工値）</label><input id="actual" type="number" inputmode="decimal" min="0" step="any" placeholder="空欄＝必要長さの計算のみ（mm）"><p class="hint">空欄なら計算のみ、入力すると表の値と比べて判定します。</p></div>
+        <div class="field"><label for="spec">特記仕様書・図面の個別指定</label>
+          <select id="spec"><option value="unconfirmed">未確認</option><option value="none">確認済み：個別指定なし</option><option value="exists">個別指定あり</option></select></div>
+        <label class="chk"><input type="checkbox" id="appl"><span id="appl-label">適用部位・配筋条件が表の前提に合うことを確認した</span></label>
+      </div>
+
+      <div id="g-mech" class="card" hidden>
+        <p class="hint" style="margin-top:0">メーカー・工法固有の条件は、一般式で代用しません。製品資料の値を手入力して確認します。</p>
+        <div class="row">
+          <div class="field"><label for="g-kind">区分</label><select id="g-kind"><option>機械式定着</option><option>機械式継手</option></select></div>
+          <div class="field"><label for="g-maker">メーカー・製品名</label><input id="g-maker" type="text" autocomplete="off"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="g-req">必要な長さ（資料の値）</label><input id="g-req" type="number" inputmode="decimal" min="0" step="any" placeholder="mm"></div>
+          <div class="field"><label for="g-act">実際の長さ</label><input id="g-act" type="number" inputmode="decimal" min="0" step="any" placeholder="mm"></div>
+        </div>
+        <div class="field"><label for="g-doc">根拠資料名・改訂情報</label><input id="g-doc" type="text" autocomplete="off" placeholder="例：〇〇工法 技術資料 2025年3月版"></div>
+        <label class="chk"><input type="checkbox" id="g-c1">適用範囲（鉄筋径・種別・Fc）が資料の範囲内であることを確認した</label>
+        <label class="chk"><input type="checkbox" id="g-c2">補強筋・かぶり等の条件を資料どおりに確認した</label>
+        <label class="chk"><input type="checkbox" id="g-c3">施工条件・検査条件を資料どおりに確認した</label>
+        <div class="field"><label for="spec2">特記仕様書・図面の個別指定</label>
+          <select id="spec2"><option value="unconfirmed">未確認</option><option value="none">確認済み：個別指定なし</option><option value="exists">個別指定あり</option></select></div>
+      </div>
+    </div>
+
+    <div id="g-result">
+      <section class="card res noprint" id="res" aria-live="polite"></section>
+      <section class="card noprint" id="cmp-card" hidden>
+        <h2>複数条件の比較</h2>
+        <div class="field"><label for="vary">変える条件</label><select id="vary"><option value="dia">鉄筋径</option><option value="bar">鉄筋種別</option><option value="fc">コンクリート強度 Fc</option><option value="hook">フックの有無</option></select></div>
+        <table class="cmp"><thead><tr><th>条件</th><th>倍率</th><th>必要長さ</th></tr></thead><tbody id="cmp-body"></tbody></table>
+        <p class="hint">他の条件は上の入力のまま、1つだけ変えた結果です。表にない組合せは「記載なし」と表示します。</p>
+      </section>
+
+      <section class="card" id="report">
+        <h2>現場確認用レポート</h2>
+        <div class="noprint">
+          <div class="row">
+            <div class="field"><label for="rp-date">確認日</label><input id="rp-date" type="date"></div>
+            <div class="field"><label for="rp-who">確認者（任意）</label><input id="rp-who" type="text" autocomplete="off"></div>
+          </div>
+        </div>
+        <div class="rp" id="rp-body"></div>
+        <div class="actions noprint">
+          <button type="button" class="btn primary" id="rp-copy" disabled>コピー</button>
+          <button type="button" class="btn" id="rp-print" disabled>印刷／PDF保存</button>
+        </div>
+        <div class="actions noprint">
+          <button type="button" class="btn" id="rec-save" disabled>確認記録として保存</button>
+          <button type="button" class="btn" id="rec-over" hidden>上書き保存</button>
+        </div>
+        <p class="msg noprint" id="rp-msg"></p>
+        <p class="hint noprint">PDF保存は、印刷画面で「PDFとして保存」を選びます。印刷にはレポートだけが出力されます。</p>
+      </section>
+    </div>
+  </section>
+
+  <details class="card noprint" id="rec-panel">
+    <summary>保存した確認記録（この端末）</summary>
+    <div id="rec-list"></div>
+    <p class="hint" id="rec-empty">保存した記録はまだありません。</p>
+  </details>
+  <div class="noprint" style="text-align:center"><button type="button" class="link-btn" id="wipe">保存データをすべて削除する</button></div>
+
+  <div class="noprint">
+    <div class="ad" aria-label="広告スペース">広告スペース</div>
+    <p class="disclaimer"><strong>ご注意：</strong>本ツールは、設計者・施工者・検査者による確認を補助するものです。構造設計上の最終判断、施工品質の保証、法令適合の認定を行うものではありません。表示は、公共建築工事標準仕様書（建築工事編）令和7年版の表に基づく参考値であり、特記仕様書・図面・設計条件・監理者の指示が優先される場合があります。条件が不足している項目は「判定不可」と表示します。最終判断は利用者の責任で行ってください。本ツールの利用による損害について、責任は負いかねます。</p>
+    <footer><span>開発者：<a id="x-link" href="https://x.com/cocoa_next7" target="_blank" rel="noopener noreferrer">ココア@プログラミング奮闘中 (@cocoa_next7) ↗</a></span></footer>
+  </div>
+</main>
+
+<script>
+/*CALC_START*/
+var STANDARDS = {
+  "mlit-kouken-r7": {
+    id: "mlit-kouken-r7", name: "公共建築工事標準仕様書（建築工事編）", version: "令和7年版", publisher: "国土交通省",
+    url: "https://www.mlit.go.jp/gobuild/content/001888816.pdf",
+    fcGroup: { "18": "18", "21": "21", "24": "24-27", "27": "24-27", "30": "30-36", "33": "30-36", "36": "30-36" },
+    fcLabel: { "18": "Fc18", "21": "Fc21", "24": "Fc24（24・27の区分）", "27": "Fc27（24・27の区分）", "30": "Fc30（30・33・36の区分）", "33": "Fc33（30・33・36の区分）", "36": "Fc36（30・33・36の区分）" },
+    diameters: [10, 13, 16, 19, 22, 25, 29, 32, 35, 38],
+    lap: { SD295: { "18": [45, 35], "21": [40, 30], "24-27": [35, 25], "30-36": [35, 25] }, SD345: { "18": [50, 35], "21": [45, 30], "24-27": [40, 30], "30-36": [35, 25] }, SD390: { "21": [50, 35], "24-27": [45, 35], "30-36": [40, 30] } },
+    anchor: { SD295: { "18": [45, 40, 35, 30], "21": [40, 35, 30, 25], "24-27": [35, 30, 25, 20], "30-36": [35, 30, 25, 20] }, SD345: { "18": [50, 40, 35, 30], "21": [45, 35, 30, 25], "24-27": [40, 35, 30, 25], "30-36": [35, 30, 25, 20] }, SD390: { "21": [50, 40, 35, 30], "24-27": [45, 40, 35, 30], "30-36": [40, 35, 30, 25] } },
+    l3: { beam: 20, slab: 10, slabMin: 150, beamHook: 10, cantilever: 25 }, lightAdd: 5
+  }
+};
+var DEFAULT_STD = "mlit-kouken-r7";
+var MEMBERS = ["柱", "大梁", "小梁", "スラブ", "耐力壁", "基礎"];
+var CONTENTS = {
+  A: { name: "直線定着", sub: "L1・L2・L3", ready: true },
+  B: { name: "フック付き定着", sub: "L1h・L2h・L3h（長さ）", ready: true },
+  C: { name: "折曲げ定着", sub: "La・Lb・余長", ready: false, need: "折曲げ後の投影長さ・余長・全長、La／Lbの適用鉄筋・部材位置の条文・図表" },
+  D: { name: "重ね継手長", sub: "L1・L1h", ready: true },
+  E: { name: "継手位置・継手間隔", sub: "ずらし距離", ready: false, need: "継手種別（重ね・圧接・溶接・機械式）ごとの位置・間隔の条件と例外の条文" },
+  F: { name: "鉄筋の曲げ加工", sub: "内法直径・余長", ready: false, need: "鉄筋種別・径・曲げ角度ごとの折曲げ内法直径・余長の表と注記" },
+  G: { name: "機械式定着・継手", sub: "手入力で確認", ready: true, manual: true },
+  H: { name: "ガス圧接・溶接継手", sub: "施工・検査記録", ready: false, need: "施工条件・検査項目・判定条件の採用資料（仕様書・工法・検査基準）" }
+};
+var SCOPED = ["小梁", "スラブ"];   // 表5.3.4・表5.3.2の適用範囲を本ツールで扱える部材
+
+function anchorOptions(member, hook){
+  var o = [{ v: "L1", label: hook ? "一般部（L1h）" : "一般部（L1）" }, { v: "L2", label: hook ? "割裂破壊のおそれのない箇所（L2h）" : "割裂破壊のおそれのない箇所（L2）" }];
+  if(member === "小梁"){ o.push({ v: "L3beam", label: hook ? "小梁の下端筋（L3h）" : "小梁の下端筋（L3）" }); if(!hook) o.push({ v: "L3cbeam", label: "片持ち小梁（L3）" }); }
+  if(member === "スラブ" && !hook){ o.push({ v: "L3slab", label: "スラブの下端筋（L3）" }); o.push({ v: "L3cslab", label: "片持ちスラブ（L3）" }); }
+  return o;
+}
+function noValue(why){ return { status: "none", message: "この条件の表記載値はありません。", why: why, notes: [] }; }
+
+function calcRebar(std, q){
+  var d = q.d, light = !!q.light, hook = !!q.hook, grp = std.fcGroup[q.fc];
+  var tbl = (q.kind === "lap" ? std.lap : std.anchor)[q.bar];
+  var row = tbl && grp ? tbl[grp] : null, notes = [];
+  var fcs = std.fcLabel[q.fc] ? std.fcLabel[q.fc].split("（")[0] : "Fc" + q.fc;
+  if(q.kind === "lap"){
+    if(q.part === "main") return { status: "excluded", message: "柱・梁主筋、耐震壁筋の重ね継手長は、特記仕様書による扱いがあるため、このツールでは計算しません。", notes: [] };
+    if(d >= 35) return { status: "excluded", message: "D35以上の異形鉄筋は、原則として重ね継手を用いないため、このツールでは計算しません。", notes: [] };
+    if(!row) return noValue(q.bar + "・" + fcs + " の組合せは、表5.3.2に記載がありません。補間や他基準の流用はしていません。");
+    var base = hook ? row[1] : row[0], mult = base + (light ? std.lightAdd : 0), mm = d * mult;
+    if(hook) notes.push("L1hの長さには、フック部分は含まれません。");
+    if(light) notes.push("軽量コンクリートのため、表の値（" + base + "d）に5dを加えています。");
+    return { status: "ok", label: hook ? "L1h（フックあり）" : "L1（フックなし）", mm: mm, mult: mult + "d", formula: "D" + d + " × " + mult + " ＝ " + mm + "mm", table: "表5.3.2 重ね継手長", notes: notes, kindText: "重ね継手長 " + (hook ? "L1h" : "L1") };
+  }
+  if(!row) return noValue(q.bar + "・" + fcs + " の組合せは、表5.3.4に記載がありません。補間や他基準の流用はしていません。");
+  var a = q.anchor, label, multTxt, m2, mm2, formula;
+  if(a === "L1" || a === "L2"){
+    var i = a === "L1" ? (hook ? 2 : 0) : (hook ? 3 : 1), b = row[i];
+    m2 = b + (light ? std.lightAdd : 0); mm2 = d * m2; label = a + (hook ? "h（フック付き）" : "（直線）");
+    formula = "D" + d + " × " + m2 + " ＝ " + mm2 + "mm"; multTxt = m2 + "d";
+    if(light) notes.push("軽量コンクリートのため、表の値（" + b + "d）に5dを加えています。");
+  }else if(a === "L3beam"){
+    var b3 = hook ? std.l3.beamHook : std.l3.beam; m2 = b3 + (light ? std.lightAdd : 0); mm2 = d * m2;
+    label = hook ? "L3h（小梁下端筋・フック付き）" : "L3（小梁下端筋）"; formula = "D" + d + " × " + m2 + " ＝ " + mm2 + "mm"; multTxt = m2 + "d";
+    if(light) notes.push("軽量コンクリートのため、表の値（" + b3 + "d）に5dを加えています。");
+  }else if(a === "L3slab"){
+    if(hook) return noValue("スラブのL3hは、表5.3.4に規定がありません。");
+    m2 = std.l3.slab + (light ? std.lightAdd : 0); var raw = d * m2; mm2 = Math.max(raw, std.l3.slabMin);
+    label = "L3（スラブ下端筋）"; formula = "D" + d + " × " + m2 + " ＝ " + raw + "mm、最小 " + std.l3.slabMin + "mm 以上 → " + mm2 + "mm"; multTxt = m2 + "dかつ" + std.l3.slabMin + "mm以上";
+    notes.push("スラブのL3は「10dかつ150mm以上」です。両方を満たす長さを表示しています。");
+    if(light) notes.push("軽量コンクリートの加算（+5d）と最小長さ150mmの併用は、特記仕様書・監理者に確認してください。");
+  }else{
+    if(hook) return noValue("片持ち部材のL3hは、表5.3.4に規定がありません。");
+    m2 = std.l3.cantilever + (light ? std.lightAdd : 0); mm2 = d * m2;
+    label = a === "L3cbeam" ? "L3（片持ち小梁）" : "L3（片持ちスラブ）"; formula = "D" + d + " × " + m2 + " ＝ " + mm2 + "mm"; multTxt = m2 + "d";
+    if(light) notes.push("軽量コンクリートのため、表の値（25d）に5dを加えています。");
+  }
+  if(hook) notes.push("フック部分の長さは、定着長に含まれません。");
+  notes.push("途中折曲げを行わない条件の値です。");
+  if(a.indexOf("L3") === 0) notes.push("L3は適用部材・位置に制限があります。基礎スラブ等に無条件で適用しないでください。");
+  return { status: "ok", label: label, mm: mm2, mult: multTxt, formula: formula, table: "表5.3.4 定着長", notes: notes, kindText: "定着長 " + label };
+}
+
+// 判定：適合 / 不適合 / 条件不足・判定不可。入力が不足するときは合格扱いにしない。
+// o: {member, content(A|B|D), bar, d, d2, hetero, fc, light, anchor, pos, hook, spec, appl, actual}
+function evaluate(std, o){
+  var kind = o.content === "D" ? "lap" : "anchor";
+  var hook = o.content === "B" ? true : o.content === "A" ? false : !!o.hook;
+  var d = (o.hetero && o.d2) ? Math.min(o.d, o.d2) : o.d;
+  var part = (kind === "lap" && (o.member === "耐力壁" || ((o.member === "柱" || o.member === "大梁") && o.pos === "main"))) ? "main" : "general";
+  var calc = calcRebar(std, { kind: kind, bar: o.bar, d: d, fc: o.fc, light: o.light, anchor: o.anchor, hook: hook, part: part });
+  var confirmed = [], missing = [], reasons = [], level;
+  var actual = (o.actual === null || o.actual === undefined || isNaN(o.actual)) ? null : o.actual;
+  if(calc.status !== "ok"){
+    level = "unk"; reasons.push(calc.message + (calc.why ? " " + calc.why : ""));
+    return { calc: calc, level: level, reasons: reasons, confirmed: confirmed, missing: ["特記仕様書・設計図書で、この条件の扱いを確認してください。"], d: d, hook: hook };
+  }
+  confirmed.push("鉄筋種別とFcの組合せが、表に記載されている");
+  if(kind === "lap") confirmed.push("鉄筋径D" + d + "は、重ね継手を原則用いないD35未満");
+  var scoped = SCOPED.indexOf(o.member) > -1, forceUnk = false;
+  // 実際の長さが空欄＝必要長さの計算のみ。合否判定は求められていないため、判定バッジは出さない。
+  if(actual === null){
+    var cr = ["実際の長さが未入力のため、適合判定は行っていません（必要長さの計算のみ）。"];
+    if(!scoped) cr.push(o.member + "への表の適用範囲は未照合のため、表の値は参考値です。");
+    return { calc: calc, level: "calc", reasons: cr, confirmed: confirmed, missing: [], d: d, hook: hook };
+  }
+  if(!scoped){ forceUnk = true; missing.push(o.member + "への表の適用範囲は、このツールでは照合していません。設計図書・特記仕様書で確認してください。"); }
+  else confirmed.push(o.member + "は、このツールで表の適用範囲を扱う部材");
+  if(o.spec === "exists"){ forceUnk = true; missing.push("特記仕様書・図面に個別指定があります。その指定を優先する必要があるため、このツールでは判定できません。"); }
+  else if(o.spec === "none") confirmed.push("特記仕様書・図面の個別指定がないことを確認済み");
+  else missing.push("特記仕様書・図面の個別指定の有無が未確認です。");
+  if(o.appl) confirmed.push("適用部位・配筋条件が表の前提に合うことを確認済み");
+  else missing.push("適用部位・配筋条件が表の前提に合うか、確認が必要です。");
+  if(actual === null) missing.push("実際の長さが未入力です。");
+  else confirmed.push("実際の長さを入力済み（" + actual + "mm）");
+  var req = calc.mm;
+  if(actual !== null && actual < req){
+    if(forceUnk){
+      level = "unk";
+      if(!scoped) reasons.push("【判定不可の理由】" + o.member + "への表の適用範囲が未照合のため、適合・不適合の判定はできません。");
+      reasons.push("参考：実際の長さ（" + actual + "mm）は、表の値（" + req + "mm）を" + (req - actual) + "mm下回っています。適用範囲が確認できないため、不適合とは判定していません。");
+    }
+    else{ level = "ng"; reasons.push("実際の長さ（" + actual + "mm）が、表の値（" + req + "mm）を" + (req - actual) + "mm下回っています。"); }
+  }else if(!scoped){
+    level = "unk";
+    reasons.push("【判定不可の理由】" + o.member + "への表の適用範囲が未照合のため、適合・不適合の判定はできません。表の値（" + req + "mm）は参考値です。");
+    if(actual !== null) reasons.push("参考：実際の長さ（" + actual + "mm）は、表の値以上です。");
+  }else if(forceUnk || missing.length){
+    level = "unk"; reasons.push("確認できていない条件があるため、適合とは判定できません。");
+  }else{
+    level = "ok"; reasons.push("実際の長さ（" + actual + "mm）は、表の値（" + req + "mm）以上です。");
+  }
+  return { calc: calc, level: level, reasons: reasons, confirmed: confirmed, missing: missing, d: d, hook: hook };
+}
+
+// G：機械式（手入力）。メーカー固有の条件は一般式で代用せず、入力値のみで確認する。
+function evaluateMech(o){
+  var req = o.req, act = o.act, missing = [], confirmed = [], reasons = [];
+  var has = function(v){ return v !== null && v !== undefined && !isNaN(v); };
+  if(!o.maker) missing.push("メーカー・製品名が未入力です。"); else confirmed.push("メーカー・製品名：" + o.maker);
+  if(!has(req)) missing.push("資料に基づく必要な長さが未入力です。"); else confirmed.push("必要な長さ（資料の値）：" + req + "mm");
+  if(!has(act)) missing.push("実際の長さが未入力です。"); else confirmed.push("実際の長さ：" + act + "mm");
+  if(!o.doc) missing.push("根拠資料名・改訂情報が未入力です。"); else confirmed.push("根拠資料：" + o.doc);
+  [["c1", "適用範囲（鉄筋径・種別・Fc）"], ["c2", "補強筋・かぶり等の条件"], ["c3", "施工条件・検査条件"]].forEach(function(c){
+    if(o[c[0]]) confirmed.push(c[1] + "を資料どおり確認済み"); else missing.push(c[1] + "の確認が必要です。");
+  });
+  if(o.spec === "exists") missing.push("特記仕様書・図面に個別指定があります。その指定を優先する必要があります。");
+  else if(o.spec === "none") confirmed.push("特記仕様書・図面の個別指定がないことを確認済み");
+  else missing.push("特記仕様書・図面の個別指定の有無が未確認です。");
+  var level;
+  if(has(req) && has(act) && act < req){ level = "ng"; reasons.push("実際の長さが、入力された必要な長さを" + (req - act) + "mm下回っています。"); }
+  else if(missing.length){ level = "unk"; reasons.push("未登録・未確認の情報があるため、判定できません。"); }
+  else{ level = "ok"; reasons.push("入力された工法条件に対して、実際の長さは必要な長さ以上です。"); }
+  return { level: level, reasons: reasons, confirmed: confirmed, missing: missing, req: has(req) ? req : null };
+}
+
+// 複数条件比較：1つの条件だけを変えて並べる
+function compareVary(std, o, vary){
+  var vals = vary === "dia" ? std.diameters.map(function(v){ return { k: v, t: "D" + v }; })
+    : vary === "bar" ? ["SD295", "SD345", "SD390"].map(function(v){ return { k: v, t: v }; })
+    : vary === "fc" ? Object.keys(std.fcGroup).map(function(v){ return { k: v, t: "Fc" + v }; })
+    : [{ k: false, t: "フックなし" }, { k: true, t: "フックあり" }];
+  return vals.map(function(x){
+    var p = JSON.parse(JSON.stringify(o)); p.hetero = false;
+    if(vary === "dia") p.d = x.k; else if(vary === "bar") p.bar = x.k; else if(vary === "fc") p.fc = x.k;
+    else if(o.content === "D") p.hook = x.k; else p.content = x.k ? "B" : "A";
+    var r = evaluate(std, p).calc;
+    return { text: x.t, status: r.status, mult: r.mult, mm: r.mm, label: r.status === "ok" ? "" : (r.status === "none" ? "記載なし" : "対象外") };
+  });
+}
+/*CALC_END*/
+
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var STD = STANDARDS[DEFAULT_STD], KEY = "cocoatools_tekkin_29";
+  var LV = { ok: "適合", ng: "不適合", unk: "条件不足・判定不可", calc: "判定なし（計算のみ）" };
+  var store = { v: 1, sites: [], currentSite: "", records: [] };
+  var cur = { entry: "member", member: "", content: "", hook: 0 }, editingId = "", lastEval = null, delArmed = false;
+
+  function load(){ try{ var d = JSON.parse(localStorage.getItem(KEY) || "null"); if(d && d.v === 1) store = d; }catch(e){} store.sites = store.sites || []; store.records = store.records || []; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); return true; }catch(e){ return false; } }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function flash(id, m){ $(id).textContent = m; setTimeout(function(){ if($(id).textContent === m) $(id).textContent = ""; }, 2600); }
+  function siteObj(){ return store.sites.filter(function(s){ return s.id === store.currentSite; })[0] || null; }
+  function numOrNull(id){ var v = parseFloat($(id).value); return isNaN(v) ? null : v; }
+
+  // ----- 初期表示 -----
+  $("std-box").innerHTML = "<b>適用基準：</b>" + esc(STD.publisher) + "「" + esc(STD.name) + "」" + esc(STD.version) + '<br>他の基準の数値は混ぜていません。<a href="' + STD.url + '" target="_blank" rel="noopener noreferrer">公式PDF↗</a>';
+  var ready = [], soon = [];
+  Object.keys(CONTENTS).forEach(function(k){ (CONTENTS[k].ready ? ready : soon).push(CONTENTS[k].name); });
+  $("scope-list").innerHTML = "<br>・対応：" + esc(ready.join("、")) + "（機械式は手入力による確認）<br>・準備中（基準の条文・表の照合が未完了のため、数値・判定を出しません）：" + esc(soon.join("、"));
+  MEMBERS.forEach(function(m){ var b = document.createElement("button"); b.type = "button"; b.className = "tile"; b.textContent = m; b.addEventListener("click", function(){ cur.member = m; openForm(); }); $("grid-member").appendChild(b); });
+  Object.keys(CONTENTS).forEach(function(k){
+    var c = CONTENTS[k], b = document.createElement("button"); b.type = "button"; b.className = "tile";
+    b.innerHTML = esc(c.name) + "<small>" + (c.ready ? esc(c.sub) : '<span class="soon">準備中</span>') + "</small>";
+    b.addEventListener("click", function(){ cur.content = k; openForm(); }); $("grid-content").appendChild(b);
+  });
+  $("member").innerHTML = '<option value="">選択してください</option>' + MEMBERS.map(function(m){ return "<option>" + m + "</option>"; }).join("");
+  $("content").innerHTML = '<option value="">選択してください</option>' + Object.keys(CONTENTS).map(function(k){ return '<option value="' + k + '">' + CONTENTS[k].name + (CONTENTS[k].ready ? "" : "（準備中）") + "</option>"; }).join("");
+  [$("dia"), $("dia2")].forEach(function(s){ STD.diameters.forEach(function(d){ var o = document.createElement("option"); o.value = d; o.textContent = "D" + d; s.appendChild(o); }); });
+  Object.keys(STD.fcGroup).forEach(function(f){ var o = document.createElement("option"); o.value = f; o.textContent = STD.fcLabel[f]; $("fc").appendChild(o); });
+  $("dia").value = "16"; $("dia2").value = "13"; $("fc").value = "24"; $("rp-date").value = new Date().toISOString().slice(0, 10);
+
+  document.querySelectorAll("[data-entry]").forEach(function(b){ b.addEventListener("click", function(){
+    cur.entry = b.getAttribute("data-entry");
+    document.querySelectorAll("[data-entry]").forEach(function(x){ x.setAttribute("aria-pressed", x === b); });
+    $("grid-member").hidden = cur.entry !== "member"; $("grid-content").hidden = cur.entry !== "content";
+  }); });
+  document.querySelectorAll("[data-hook]").forEach(function(b){ b.addEventListener("click", function(){ cur.hook = parseInt(b.getAttribute("data-hook"), 10); refresh(); }); });
+
+  function openForm(){ $("v-entry").hidden = true; $("v-form").hidden = false; $("member").value = cur.member; $("content").value = cur.content; editingId = ""; refresh(); window.scrollTo(0, 0); }
+  $("back").addEventListener("click", function(){ $("v-form").hidden = true; $("v-entry").hidden = false; window.scrollTo(0, 0); });
+  $("member").addEventListener("change", function(){ cur.member = $("member").value; refresh(); });
+  $("content").addEventListener("change", function(){ cur.content = $("content").value; refresh(); });
+  ["bar","dia","dia2","fc","light","anchor","pos","actual","spec","appl","hetero","spec2","g-kind","g-maker","g-req","g-act","g-doc","g-c1","g-c2","g-c3","rp-date","rp-who"].forEach(function(id){
+    $(id).addEventListener(id === "actual" || id.indexOf("g-") === 0 && ["g-req","g-act","g-maker","g-doc"].indexOf(id) > -1 || id === "rp-who" ? "input" : "change", refresh);
+  });
+  $("vary").addEventListener("change", refresh);
+
+  function inputs(){
+    return { member: cur.member, content: cur.content, bar: $("bar").value, d: parseInt($("dia").value, 10), d2: parseInt($("dia2").value, 10), hetero: $("hetero").checked && cur.content === "D",
+      fc: $("fc").value, light: $("light").checked, anchor: $("anchor").value, pos: $("pos").value, hook: !!cur.hook, spec: $("spec").value, appl: $("appl").checked, actual: numOrNull("actual"),
+      g: { kind: $("g-kind").value, maker: $("g-maker").value.trim(), req: numOrNull("g-req"), act: numOrNull("g-act"), doc: $("g-doc").value.trim(), c1: $("g-c1").checked, c2: $("g-c2").checked, c3: $("g-c3").checked, spec: $("spec2").value } };
+  }
+  function setInputs(o){
+    cur.member = o.member; cur.content = o.content; cur.hook = o.hook ? 1 : 0;
+    $("member").value = o.member; $("content").value = o.content; $("bar").value = o.bar; $("dia").value = o.d; $("dia2").value = o.d2 || 13; $("hetero").checked = !!o.hetero;
+    $("fc").value = o.fc; $("light").checked = !!o.light; $("pos").value = o.pos; $("spec").value = o.spec; $("appl").checked = !!o.appl; $("actual").value = o.actual === null ? "" : o.actual;
+    var g = o.g || {}; $("g-kind").value = g.kind || "機械式定着"; $("g-maker").value = g.maker || ""; $("g-req").value = g.req === null || g.req === undefined ? "" : g.req;
+    $("g-act").value = g.act === null || g.act === undefined ? "" : g.act; $("g-doc").value = g.doc || ""; $("g-c1").checked = !!g.c1; $("g-c2").checked = !!g.c2; $("g-c3").checked = !!g.c3; $("spec2").value = g.spec || "unconfirmed";
+    refresh(); if(o.anchor){ $("anchor").value = o.anchor; refresh(); }
+  }
+
+  function refresh(){
+    var c = cur.content, def = CONTENTS[c];
+    $("g-pending").hidden = !(def && !def.ready);
+    if(def && !def.ready) $("g-pending").innerHTML = "<b>" + esc(def.name) + "：準備中</b><br>令和7年版の該当条文・表・注記との照合が完了していないため、数値や判定は表示しません。実装には次の確認が必要です：<br>" + esc(def.need) + "<br>それまでは、設計図書・特記仕様書・標準仕様書の原文で確認してください。";
+    var isCalc = c === "A" || c === "B" || c === "D", isMech = c === "G";
+    $("g-calc").hidden = !isCalc; $("g-mech").hidden = !isMech;
+    $("f-anchor").hidden = c === "D"; $("f-lap").hidden = c !== "D"; $("f-hetero").hidden = c !== "D"; $("f-d2").hidden = !($("hetero").checked && c === "D");
+    document.querySelectorAll("[data-hook]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-hook") === String(cur.hook)); });
+    if(isCalc){
+      var hook = c === "B", opts = anchorOptions(cur.member, hook), keep = $("anchor").value;
+      $("anchor").innerHTML = opts.map(function(a){ return '<option value="' + a.v + '">' + a.label + "</option>"; }).join("");
+      if(opts.some(function(a){ return a.v === keep; })) $("anchor").value = keep;
+      $("appl-label").textContent = c === "D" ? "適用部位・継手の条件が表の前提に合うことを確認した" : "適用部位・配筋条件（途中折曲げなし等）が表の前提に合うことを確認した";
+    }
+    var rcard = $("res");
+    $("cmp-card").hidden = true; lastEval = null;
+    $("rp-copy").disabled = $("rp-print").disabled = $("rec-save").disabled = true; $("rec-over").hidden = !editingId;
+    if(!c || (!isCalc && !isMech)){
+      rcard.className = "card res noprint";
+      rcard.innerHTML = '<p class="hint" style="margin:0">' + (!c ? "確認内容を選んでください。" : "このツールでは、この確認内容の数値・判定を表示しません。") + "</p>";
+      $("rp-body").innerHTML = ""; return;
+    }
+    if(!cur.member){ rcard.className = "card res noprint"; rcard.innerHTML = '<p class="hint" style="margin:0">部材を選んでください（部材により適用範囲の扱いが変わります）。</p>'; $("rp-body").innerHTML = ""; return; }
+    var o = inputs(), ev;
+    if(isMech){
+      var m = evaluateMech({ maker: o.g.maker, req: o.g.req, act: o.g.act, doc: o.g.doc, c1: o.g.c1, c2: o.g.c2, c3: o.g.c3, spec: o.g.spec });
+      ev = { mech: true, level: m.level, reasons: m.reasons, confirmed: m.confirmed, missing: m.missing, calc: { status: m.req === null ? "none" : "ok", mm: m.req, label: o.g.kind, mult: "資料の値", formula: "メーカー・工法資料の値（手入力）", table: "手入力（" + (o.g.doc || "資料名未入力") + "）", notes: ["メーカー・工法固有の条件は、一般式で代用していません。"] } };
+    }else ev = evaluate(STD, o);
+    lastEval = { o: o, ev: ev };
+    renderResult(o, ev);
+    $("cmp-card").hidden = !isCalc;
+    if(isCalc) renderCompare(o);
+    renderReport();
+  }
+
+  function listHtml(arr, cls){ return arr.length ? '<ul class="l">' + arr.map(function(x){ return '<li class="' + cls + '">' + esc(x) + "</li>"; }).join("") + "</ul>" : '<p class="hint" style="margin:4px 0 0">なし</p>'; }
+  function renderResult(o, ev){
+    var c = ev.calc, h = '<span class="badge ' + ev.level + '">' + LV[ev.level] + "</span>";
+    $("res").className = "card res noprint " + ev.level;
+    h += '<ul class="l">' + ev.reasons.map(function(r){ return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>";
+    if(c.status === "ok"){
+      h += '<div class="big">' + (c.mm === null ? "-" : c.mm.toLocaleString("ja-JP")) + "<span> mm</span></div>";
+      h += "<dl><div><dt>" + (ev.mech ? "区分" : "区分") + "</dt><dd>" + esc(c.label) + "</dd></div><div><dt>倍率</dt><dd>" + esc(c.mult) + "</dd></div><div><dt>計算式</dt><dd>" + esc(c.formula) + "</dd></div><div><dt>根拠</dt><dd>" + esc(c.table) + "</dd></div></dl>";
+      if(ev.d && o.hetero) h += '<p class="hint">異径鉄筋のため、細い方の径 D' + ev.d + " を使用しています。</p>";
+    }
+    if(ev.level !== "calc") h += "<h3>確認できた条件</h3>" + listHtml(ev.confirmed, "g") + "<h3>確認できていない条件・不足情報</h3>" + listHtml(ev.missing, "w");
+    var notes = (c.notes || []).slice(); notes.push("特記仕様書・図面・設計条件が標準仕様書より優先される場合があります。");
+    h += "<h3>注意事項</h3>" + listHtml(notes, "");
+    $("res").innerHTML = h;
+  }
+  function renderCompare(o){
+    var rows = compareVary(STD, o, $("vary").value);
+    $("cmp-body").innerHTML = rows.map(function(r){ return "<tr><td>" + esc(r.text) + "</td><td>" + (r.status === "ok" ? esc(r.mult) : "-") + "</td><td>" + (r.status === "ok" ? r.mm.toLocaleString("ja-JP") + "mm" : esc(r.label)) + "</td></tr>"; }).join("");
+  }
+
+  // ----- レポート -----
+  function conditionLines(o, ev){
+    var L = [["部材", o.member], ["確認内容", CONTENTS[o.content].name]];
+    if(ev.mech){ L.push(["区分", o.g.kind], ["メーカー・製品", o.g.maker || "（未入力）"], ["必要な長さ（資料）", o.g.req === null ? "（未入力）" : o.g.req + "mm"], ["実際の長さ", o.g.act === null ? "（未入力）" : o.g.act + "mm"], ["根拠資料", o.g.doc || "（未入力）"]); }
+    else{
+      L.push(["鉄筋種別", o.bar], ["鉄筋径", "D" + o.d + (o.hetero ? "（異径：D" + o.d2 + "と継ぐ→細い方D" + ev.d + "）" : "")], ["Fc", "Fc" + o.fc + (o.light ? "（軽量コンクリート）" : "（普通）")]);
+      if(o.content === "D") L.push(["鉄筋の位置", o.pos === "main" ? "主筋" : "主筋以外"], ["フック", ev.hook ? "あり（L1h）" : "なし（L1）"]);
+      else { var a = anchorOptions(o.member, o.content === "B").filter(function(x){ return x.v === o.anchor; })[0]; L.push(["定着区分", a ? a.label : o.anchor]); }
+      L.push(["実際の長さ", o.actual === null ? "（未入力）" : o.actual + "mm"]);
+    }
+    L.push(["特記仕様書・図面の個別指定", ({ unconfirmed: "未確認", none: "確認済み：個別指定なし", exists: "個別指定あり" })[ev.mech ? o.g.spec : o.spec]]);
+    return L;
+  }
+  function reportData(){
+    if(!lastEval) return null;
+    var o = lastEval.o, ev = lastEval.ev, c = ev.calc, s = siteObj();
+    return { site: s ? s.name : "（現場未選択）", siteMemo: s ? s.memo : "", date: $("rp-date").value || "", who: $("rp-who").value.trim(), cond: conditionLines(o, ev),
+      result: c.status === "ok" && c.mm !== null ? c.label + "：" + c.mm + "mm（" + c.mult + "）" : "算出なし", formula: c.status === "ok" ? c.formula : "", basis: ev.mech ? c.table : STD.publisher + " " + STD.name + " " + STD.version + "（" + (c.table || "該当表なし") + "）",
+      level: LV[ev.level], reasons: ev.reasons, confirmed: ev.confirmed, missing: ev.missing, notes: (c.notes || []).concat(["特記仕様書・図面・設計条件が標準仕様書より優先される場合があります。", "本レポートは確認補助であり、構造設計上の最終判断・施工品質の保証・法令適合の認定ではありません。"]) };
+  }
+  function renderReport(){
+    var r = reportData(); if(!r){ $("rp-body").innerHTML = ""; return; }
+    var li = function(a){ return a.length ? "<ul>" + a.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "<p>なし</p>"; };
+    $("rp-body").innerHTML = "<p><b>現場：</b>" + esc(r.site) + "　<b>確認日：</b>" + esc(r.date) + (r.who ? "　<b>確認者：</b>" + esc(r.who) : "") + "</p>" +
+      (r.siteMemo ? "<p><b>現場の特記条件メモ：</b>" + esc(r.siteMemo) + "</p>" : "") +
+      "<h3>入力条件</h3><dl>" + r.cond.map(function(x){ return "<div><dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>" +
+      "<h3>計算結果</h3><p><b>" + esc(r.result) + "</b></p>" + (r.formula ? "<p>計算式：" + esc(r.formula) + "</p>" : "") + "<p>適用基準・根拠：" + esc(r.basis) + "</p>" +
+      '<h3>適合状況</h3><p><span class="badge ' + lastEval.ev.level + '">' + esc(r.level) + "</span></p>" + li(r.reasons) +
+      "<h3>確認できた条件</h3>" + li(r.confirmed) + "<h3>不足条件・不足情報</h3>" + li(r.missing) + "<h3>注意事項</h3>" + li(r.notes);
+    $("rp-copy").disabled = $("rp-print").disabled = $("rec-save").disabled = false;
+  }
+  function reportText(){
+    var r = reportData(); if(!r) return "";
+    var L = ["【鉄筋 定着・継手 詳細チェック 確認レポート】", "現場：" + r.site + "／確認日：" + r.date + (r.who ? "／確認者：" + r.who : "")];
+    if(r.siteMemo) L.push("現場の特記条件メモ：" + r.siteMemo);
+    L.push("", "■入力条件"); r.cond.forEach(function(x){ L.push(x[0] + "：" + x[1]); });
+    L.push("", "■計算結果", r.result); if(r.formula) L.push("計算式：" + r.formula); L.push("適用基準・根拠：" + r.basis);
+    L.push("", "■適合状況：" + r.level); r.reasons.forEach(function(x){ L.push("・" + x); });
+    L.push("", "■確認できた条件"); r.confirmed.forEach(function(x){ L.push("・" + x); }); if(!r.confirmed.length) L.push("なし");
+    L.push("", "■不足条件・不足情報"); r.missing.forEach(function(x){ L.push("・" + x); }); if(!r.missing.length) L.push("なし");
+    L.push("", "■注意事項"); r.notes.forEach(function(x){ L.push("・" + x); }); L.push("", "COCOA TOOLS");
+    return L.join("\n");
+  }
+  function fallback(t){ var ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); flash("rp-msg", "コピーしました。"); }catch(e){ flash("rp-msg", "コピーに失敗しました。"); } document.body.removeChild(ta); }
+  $("rp-copy").addEventListener("click", function(){ var t = reportText(); if(!t) return; if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ flash("rp-msg", "コピーしました。"); }, function(){ fallback(t); }); else fallback(t); });
+  $("rp-print").addEventListener("click", function(){ window.print(); });
+
+  // ----- 現場 -----
+  function renderSites(){
+    var sel = $("site-sel");
+    sel.innerHTML = '<option value="">（現場を選ばない）</option>' + store.sites.map(function(s){ return '<option value="' + esc(s.id) + '">' + esc(s.name) + "</option>"; }).join("");
+    sel.value = store.currentSite || ""; var s = siteObj();
+    $("site-name").value = s ? s.name : ""; $("site-memo").value = s ? (s.memo || "") : "";
+    var w = $("site-warn");
+    if(s && (s.stdId !== STD.id || s.stdVersion !== STD.version)){ w.hidden = false; w.textContent = "この現場は「" + s.stdVersion + "」で登録されています。現在の基準（" + STD.version + "）と異なるため、使用する基準を確認してください。"; }
+    else if(s){ w.hidden = false; w.textContent = "登録基準：" + STD.name + " " + STD.version; } else w.hidden = true;
+    delArmed = false; $("site-del").textContent = "削除";
+  }
+  $("site-sel").addEventListener("change", function(){ store.currentSite = $("site-sel").value; save(); renderSites(); renderRecords(); refresh(); });
+  $("site-add").addEventListener("click", function(){
+    var n = $("site-name").value.trim(); if(!n) return flash("site-msg", "現場名を入力してください。");
+    var s = { id: "s" + Date.now().toString(36), name: n, memo: $("site-memo").value.trim(), stdId: STD.id, stdVersion: STD.version };
+    store.sites.push(s); store.currentSite = s.id; save(); renderSites(); renderRecords(); refresh(); flash("site-msg", "登録しました。");
+  });
+  $("site-upd").addEventListener("click", function(){
+    var s = siteObj(); if(!s) return flash("site-msg", "更新する現場を選んでください。");
+    var n = $("site-name").value.trim(); if(!n) return flash("site-msg", "現場名を入力してください。");
+    s.name = n; s.memo = $("site-memo").value.trim(); s.stdId = STD.id; s.stdVersion = STD.version; save(); renderSites(); refresh(); flash("site-msg", "更新しました（基準は現在の " + STD.version + " に更新されます）。");
+  });
+  $("site-del").addEventListener("click", function(){
+    if(!store.currentSite) return flash("site-msg", "削除する現場を選んでください。");
+    if(!delArmed){ delArmed = true; $("site-del").textContent = "もう一度タップで削除"; return; }
+    store.sites = store.sites.filter(function(x){ return x.id !== store.currentSite; }); store.currentSite = ""; save(); renderSites(); renderRecords(); refresh(); flash("site-msg", "削除しました（確認記録は残ります）。");
+  });
+
+  // ----- 確認記録 -----
+  function renderRecords(){
+    var list = store.records.filter(function(r){ return !store.currentSite || r.siteId === store.currentSite; });
+    $("rec-list").innerHTML = list.map(function(r){
+      return '<div class="rec"><div class="t">' + esc(r.time) + "｜" + esc(r.siteName || "（現場未選択）") + '</div><b>' + esc(r.member) + "／" + esc(CONTENTS[r.o.content].name) + "</b>：" + esc(r.result) + "（" + esc(LV[r.level]) + ")" +
+        '<div class="acts"><button type="button" class="btn" data-open="' + esc(r.id) + '">再表示・編集</button><button type="button" class="btn danger" data-del="' + esc(r.id) + '">削除</button></div></div>';
+    }).join("");
+    $("rec-empty").hidden = list.length > 0;
+    document.querySelectorAll("[data-open]").forEach(function(b){ b.addEventListener("click", function(){
+      var r = store.records.filter(function(x){ return x.id === b.getAttribute("data-open"); })[0]; if(!r) return;
+      $("v-entry").hidden = true; $("v-form").hidden = false; editingId = r.id;
+      if(r.siteId && store.sites.some(function(s){ return s.id === r.siteId; })){ store.currentSite = r.siteId; renderSites(); }
+      setInputs(r.o); $("rec-over").hidden = false; window.scrollTo(0, 0);
+    }); });
+    document.querySelectorAll("[data-del]").forEach(function(b){ b.addEventListener("click", function(){
+      store.records = store.records.filter(function(x){ return x.id !== b.getAttribute("data-del"); }); save(); renderRecords();
+    }); });
+  }
+  function makeRecord(id){
+    var r = reportData(); if(!r) return null; var s = siteObj();
+    return { id: id, time: new Date().toLocaleString("ja-JP"), siteId: s ? s.id : "", siteName: s ? s.name : "", member: lastEval.o.member, o: lastEval.o, result: r.result, level: lastEval.ev.level, stdVersion: STD.version, text: reportText() };
+  }
+  $("rec-save").addEventListener("click", function(){
+    var rec = makeRecord("r" + Date.now().toString(36)); if(!rec) return;
+    store.records.unshift(rec); store.records = store.records.slice(0, 100);
+    if(save()){ editingId = rec.id; $("rec-over").hidden = false; renderRecords(); flash("rp-msg", "確認記録として保存しました。"); } else flash("rp-msg", "保存できませんでした（ブラウザの設定を確認してください）。");
+  });
+  $("rec-over").addEventListener("click", function(){
+    var i = store.records.map(function(x){ return x.id; }).indexOf(editingId); if(i < 0) return;
+    var rec = makeRecord(editingId); if(!rec) return; store.records[i] = rec; save(); renderRecords(); flash("rp-msg", "上書き保存しました。");
+  });
+  $("wipe").addEventListener("click", function(){
+    if($("wipe").dataset.armed !== "1"){ $("wipe").dataset.armed = "1"; $("wipe").textContent = "もう一度タップで削除（現場・記録）"; return; }
+    try{ localStorage.removeItem(KEY); }catch(e){} store = { v: 1, sites: [], currentSite: "", records: [] }; editingId = "";
+    $("wipe").dataset.armed = ""; $("wipe").textContent = "保存データをすべて削除する"; renderSites(); renderRecords(); refresh();
+  });
+
+  load(); renderSites(); renderRecords();
+})();
+</script>
+</body>
+</html>
